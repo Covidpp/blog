@@ -1,17 +1,22 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Icon from '../../components/Icon.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
+  const posts = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+  return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      prev: posts[i + 1] ?? null,
+      next: i > 0 ? posts[i - 1] : null,
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, prev, next } = Astro.props;
 const { Content } = await render(post);
 
 const fmt = (d: Date) =>
@@ -23,9 +28,14 @@ const fmt = (d: Date) =>
     <header class="post-header">
       <h1>{post.data.title}</h1>
       <div class="post-meta">
-        <span class="meta-item">
-          <Icon name="calendar" size={13} />
+        <a class="post-cat" href={`/categories/${post.data.category}/`}>{post.data.category}</a>
+        <span class="post-dates">
           <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
+          {post.data.updatedDate && (
+            <time datetime={post.data.updatedDate.toISOString()}>
+              更新于 {fmt(post.data.updatedDate)}
+            </time>
+          )}
         </span>
         {post.data.tags.map((tag) => (
           <span class="tag-pill">{tag}</span>
@@ -35,9 +45,21 @@ const fmt = (d: Date) =>
     <div class="prose">
       <Content />
     </div>
-    <a class="back-link" href="/">
-      <Icon name="arrow-left" size={14} />
-      返回首页
-    </a>
+    <nav class="post-nav">
+      {prev ? (
+        <a href={`/posts/${prev.id}/`}>
+          <span class="post-nav-label">上一篇</span>
+          {prev.data.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a class="next" href={`/posts/${next.id}/`}>
+          <span class="post-nav-label">下一篇</span>
+          {next.data.title}
+        </a>
+      )}
+    </nav>
   </article>
 </BaseLayout>

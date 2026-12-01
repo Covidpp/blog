@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const y = post.data.pubDate.getFullYear();
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+
+const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+---
+
+<BaseLayout title="文章列表" description="全部文章归档">
+  <div class="page-header">
+    <h1>文章列表</h1>
+  </div>
+  {
+    years.map((year) => (
+      <section>
+        <h2 class="archive-year">
+          {year} <span>({byYear.get(year)!.length} 篇)</span>
+        </h2>
+        <ul class="archive-list">
+          {byYear.get(year)!.map((post) => (
+            <li>
+              <span class="archive-date">{fmt(post.data.pubDate)}</span>
+              <span>:</span>
+              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+              <span class="archive-cats">({post.data.category})</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>

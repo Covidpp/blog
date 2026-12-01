@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import { AUTHOR, SITE_TAGLINE, SITE_DESCRIPTION } from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = new Map<string, number>();
+for (const post of posts) {
+  categories.set(post.data.category, (categories.get(post.data.category) ?? 0) + 1);
+}
+
+const recent = posts.slice(0, 5);
+const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+---
+
+<aside class="sidebar">
+  <section class="widget">
+    <h3 class="widget-title">关于</h3>
+    <div class="about-widget">
+      <div class="about-avatar">{AUTHOR.slice(0, 1)}</div>
+      <span class="about-name">{AUTHOR}</span>
+      <span class="about-tagline">{SITE_TAGLINE} · {SITE_DESCRIPTION}</span>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h3 class="widget-title">分类</h3>
+    <ul class="cat-list">
+      {
+        [...categories.entries()].map(([cat, count]) => (
+          <li>
+            <a href={`/categories/${cat}/`}>
+              <span>{cat}</span>
+              <span class="cat-count">{count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="widget">
+    <h3 class="widget-title">最新文章</h3>
+    <ul class="recent-list">
+      {
+        recent.map((post) => (
+          <li>
+            <a href={`/posts/${post.id}/`} title={post.data.title}>
+              {post.data.title}
+            </a>
+            <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="widget">
+    <h3 class="widget-title">订阅</h3>
+    <a class="rss-btn" href="/rss.xml">
+      <Icon name="rss" size={14} />
+      RSS 订阅
+    </a>
+  </section>
+</aside>

@@ -2,6 +2,8 @@
 title: 你好,世界
 description: 博客的第一篇文章——为什么在 2026 年还要写博客,以及这个小站是怎么搭起来的。
 pubDate: 2026-12-01
+updatedDate: 2026-12-01
+category: 随笔
 tags: [随笔, 建站]
 ---
 

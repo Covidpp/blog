@@ -2,6 +2,8 @@
 title: 建站笔记:为什么把博客放在 EdgeOne Pages
 description: 对比 GitHub Pages、Cloudflare Pages 和腾讯 EdgeOne Pages 在国内的可达性与速度之后,我选了最后一个。
 pubDate: 2026-12-01
+updatedDate: 2026-12-01
+category: 建站
 tags: [建站, EdgeOne]
 ---
 

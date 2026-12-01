@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostItem from '../../components/PostItem.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  const cats = [...new Set(posts.map((p) => p.data.category))];
+  return cats.map((cat) => ({
+    params: { slug: cat },
+    props: {
+      cat,
+      posts: posts
+        .filter((p) => p.data.category === cat)
+        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+
+const { cat, posts } = Astro.props;
+---
+
+<BaseLayout title={`分类:${cat}`} description={`${cat} 分类下的全部文章`}>
+  <div class="page-header">
+    <h1>
+      分类:{cat} <span class="page-count">({posts.length} 篇)</span>
+    </h1>
+  </div>
+  <div>
+    {posts.map((post) => <PostItem post={post} />)}
+  </div>
+</BaseLayout>
