@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { AUTHOR } from '../consts';
+---
+
+<BaseLayout title="关于" description="关于本站与作者">
+  <article>
+    <header class="post-header">
+      <h1>关于</h1>
+    </header>
+    <div class="prose">
+      <p>你好,我是 <strong>{AUTHOR}</strong>,一名在上海读书的本科生。</p>
+      <p>
+        这个博客用来沉淀我的学习笔记、项目复盘和一些不成熟的思考。写得慢,但尽量每一篇都认真。
+      </p>
+      <h2>这个站</h2>
+      <ul>
+        <li>由 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> 构建,纯静态、零跟踪</li>
+        <li>托管在腾讯云 EdgeOne Pages,国内访问快</li>
+        <li>源码在 GitHub,每次 push 自动部署</li>
+      </ul>
+      <h2>找到我</h2>
+      <ul>
+        <li>
+          GitHub:<a href="https://github.com/" target="_blank" rel="noopener">github.com/你的用户名</a>(占位,记得改)
+        </li>
+        <li>邮箱:hello@example.com(占位,记得改)</li>
+      </ul>
+    </div>
+    <a class="back-link" href="/">
+      <Icon name="arrow-left" size={14} />
+      返回首页
+    </a>
+  </article>
+</BaseLayout>

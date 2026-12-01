@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR, NAV_LINKS } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+    <script is:inline>
+      const t = localStorage.getItem('theme');
+      const dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="/">
+          <span class="logo-mark">{AUTHOR.slice(0, 1)}</span>
+          <span>{SITE_TITLE}</span>
+        </a>
+        <nav>
+          {
+            NAV_LINKS.map((link) => (
+              <a class="nav-link" href={link.href}>
+                {link.label}
+              </a>
+            ))
+          }
+          <a class="icon-btn" href="/rss.xml" aria-label="RSS 订阅" title="RSS 订阅">
+            <Icon name="rss" size={17} />
+          </a>
+          <button class="icon-btn" id="theme-toggle" aria-label="切换深浅色" title="切换深浅色">
+            <Icon name="sun" size={17} class="icon-sun" />
+            <Icon name="moon" size={17} class="icon-moon" />
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© {new Date().getFullYear()} {AUTHOR}</span>
+        <span>
+          由 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> 构建 · 托管于
+          <a href="https://edgeone.cloud.tencent.com/pages" target="_blank" rel="noopener">EdgeOne Pages</a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('theme-toggle');
+      btn?.addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+        html.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+    </script>
+  </body>
+</html>
